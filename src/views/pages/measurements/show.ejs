@@ -1,0 +1,7 @@
+<h2>Detalhes da Medição</h2>
+<p><strong>Tipo:</strong> <%= measurement.type %></p>
+<p><strong>Valor:</strong> <%= measurement.value %> <%= measurement.unit %></p>
+<p><strong>Categoria:</strong> <%= measurement.category %></p>
+<p><strong>Data:</strong> <%= new Date(measurement.measuredAt).toLocaleString('pt-BR') %></p>
+<% if (measurement.notes) { %><p><strong>Notas:</strong> <%= measurement.notes %></p><% } %>
+<a href="/measurements">← Voltar</a>

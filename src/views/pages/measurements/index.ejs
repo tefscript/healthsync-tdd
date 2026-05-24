@@ -1,0 +1,26 @@
+<h2>Minhas Medições</h2>
+<a href="/measurements/new" class="btn-primary">+ Nova Medição</a>
+<a href="/measurements/stats">Ver Estatísticas</a>
+<% if (measurements.length === 0) { %>
+  <p>Nenhuma medição registrada ainda.</p>
+<% } else { %>
+  <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+    <thead><tr><th>Tipo</th><th>Valor</th><th>Categoria</th><th>Data</th><th>Ações</th></tr></thead>
+    <tbody>
+      <% measurements.forEach(m => { %>
+      <tr>
+        <td><%= m.type %></td>
+        <td><%= m.value %> <%= m.unit %></td>
+        <td><%= m.category %></td>
+        <td><%= new Date(m.measuredAt).toLocaleDateString('pt-BR') %></td>
+        <td>
+          <a href="/measurements/<%= m.id %>">Ver</a>
+          <form action="/measurements/<%= m.id %>/delete" method="POST" style="display:inline;">
+            <button type="submit" onclick="return confirm('Excluir?')">Excluir</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>

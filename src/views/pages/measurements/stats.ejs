@@ -1,0 +1,10 @@
+<h2>Estatísticas — <%= category %></h2>
+<% if (stats.count === 0) { %>
+  <p>Nenhuma medição encontrada para esta categoria.</p>
+<% } else { %>
+  <p>Total de medições: <strong><%= stats.count %></strong></p>
+  <p>Mínimo: <strong><%= stats.min %></strong></p>
+  <p>Máximo: <strong><%= stats.max %></strong></p>
+  <p>Média: <strong><%= stats.avg %></strong></p>
+<% } %>
+<a href="/measurements">← Voltar</a>

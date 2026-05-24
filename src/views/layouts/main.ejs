@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'HealthSync' %></title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <% if (user) { %>
+  <nav class="navbar">
+    <a href="/dashboard" class="nav-brand">💚 HealthSync</a>
+    <div class="nav-links">
+      <a href="/measurements">Medições</a>
+      <a href="/profile">Perfil</a>
+      <% if (user.role === 'admin') { %><a href="/admin/users">Admin</a><% } %>
+      <form action="/logout" method="POST" style="display:inline;">
+        <button type="submit" class="btn-link">Sair</button>
+      </form>
+    </div>
+  </nav>
+  <% } %>
+  <% if (messages.success) { %>
+    <div class="alert alert-success"><%= messages.success %></div>
+  <% } %>
+  <% if (messages.error) { %>
+    <div class="alert alert-error"><%= messages.error %></div>
+  <% } %>
+  <main class="container">
+    <%- body %>
+  </main>
+</body>
+</html>
