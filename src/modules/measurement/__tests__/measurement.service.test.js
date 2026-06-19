@@ -139,6 +139,21 @@ describe('getMeasurementsByUser', () => {
       getMeasurementsByUser(1, { category: 'invalida' }, mockModel)
     ).rejects.toThrow('Categoria inválida para filtro.');
   });
+
+  it('não deve adicionar category ao where quando filtro não é passado', async () => {
+    const mockModel = createMockModel();
+    mockModel.findAll.mockResolvedValue([]);
+    await getMeasurementsByUser(1, {}, mockModel);
+    const callArgs = mockModel.findAll.mock.calls[0][0];
+    expect(callArgs.where).not.toHaveProperty('category');
+  });
+
+  it('deve retornar lista vazia quando usuário não tem medições', async () => {
+    const mockModel = createMockModel();
+    mockModel.findAll.mockResolvedValue([]);
+    const result = await getMeasurementsByUser(42, {}, mockModel);
+    expect(result).toEqual([]);
+  });
 });
 
 // ─── getMeasurementById ───────────────────────────────────────────────────────
@@ -196,6 +211,33 @@ describe('updateMeasurement', () => {
       'Medição não encontrada.'
     );
   });
+
+  it('deve aceitar value igual a 0 (zero é válido)', async () => {
+    const mockMeasurement = createMockMeasurement();
+    const mockModel = createMockModel(mockMeasurement);
+    mockModel.findOne.mockResolvedValue(mockMeasurement);
+    await expect(updateMeasurement(1, 1, { value: 0 }, mockModel)).resolves.toBeDefined();
+    expect(mockMeasurement.update).toHaveBeenCalledWith(expect.objectContaining({ value: 0 }));
+  });
+
+  it('deve lançar erro se value de update não for numérico', async () => {
+    const mockMeasurement = createMockMeasurement();
+    const mockModel = createMockModel(mockMeasurement);
+    mockModel.findOne.mockResolvedValue(mockMeasurement);
+    await expect(updateMeasurement(1, 1, { value: 'abc' }, mockModel)).rejects.toThrow(
+      'O valor da medição deve ser numérico.'
+    );
+  });
+
+  it('deve atualizar apenas as notes sem alterar o value', async () => {
+    const mockMeasurement = createMockMeasurement({ value: 120 });
+    const mockModel = createMockModel(mockMeasurement);
+    mockModel.findOne.mockResolvedValue(mockMeasurement);
+    const result = await updateMeasurement(1, 1, { notes: 'Nova observação' }, mockModel);
+    expect(mockMeasurement.update).toHaveBeenCalledWith(
+      expect.objectContaining({ notes: 'Nova observação' })
+    );
+  });
 });
 
 // ─── deleteMeasurement ────────────────────────────────────────────────────────
@@ -236,6 +278,30 @@ describe('getMeasurementStats', () => {
     expect(result.max).toBe(140);
     expect(result.avg).toBe(120);
     expect(result.count).toBe(3);
+  });
+
+  it('deve retornar avg correto com decimais arredondados', async () => {
+    const measurements = [
+      createMockMeasurement({ value: 100 }),
+      createMockMeasurement({ value: 101 }),
+    ];
+    const mockModel = createMockModel();
+    mockModel.findAll.mockResolvedValue(measurements);
+    const result = await getMeasurementStats(1, 'cardiac', mockModel);
+    expect(result.avg).toBe(100.50);
+    expect(result.min).toBe(100);
+    expect(result.max).toBe(101);
+    expect(result.count).toBe(2);
+  });
+
+  it('deve retornar count 1 com uma única medição', async () => {
+    const mockModel = createMockModel();
+    mockModel.findAll.mockResolvedValue([createMockMeasurement({ value: 75 })]);
+    const result = await getMeasurementStats(1, 'weight', mockModel);
+    expect(result.count).toBe(1);
+    expect(result.min).toBe(75);
+    expect(result.max).toBe(75);
+    expect(result.avg).toBe(75);
   });
 
   it('deve retornar zeros/nulls quando não há medições', async () => {
