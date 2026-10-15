@@ -1,6 +1,15 @@
 # HealthSync TDD
 
-Plataforma de Monitoramento de Saúde — desenvolvida com TDD (Test-Driven Development).
+Plataforma de monitoramento de saúde desenvolvida com TDD (Test-Driven Development). Usuários registram medições de saúde, recebem lembretes e consomem conteúdos, e toda a regra de negócio foi escrita a partir dos testes.
+
+O projeto cobre várias camadas de teste:
+
+- **Unitários e de integração** com Vitest e Supertest (74 testes)
+- **Mock de API externa** com axios-mock
+- **End-to-end** com Playwright
+- **Testes de mutação** com Stryker, para medir se os testes realmente pegam erros na lógica
+
+Stack: Node.js, Express, Sequelize, SQLite, EJS, Vitest, Playwright, Stryker.
 
 ## Instalação
 
@@ -18,6 +27,8 @@ Copie `.env.example` para `.env` e configure as variáveis do banco de dados.
 | `npm test` | Roda testes em modo watch |
 | `npm run test:run` | Roda testes uma vez |
 | `npm run test:coverage` | Relatório de cobertura |
+| `npm run test:e2e` | Testes end-to-end com Playwright |
+| `npm run test:mutation` | Testes de mutação com Stryker |
 
 ## Estrutura
 
